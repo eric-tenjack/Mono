@@ -1,0 +1,22 @@
+body{background:var(--bg)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 10% 0,#164b32,transparent 45%),radial-gradient(ellipse at 100% 55%,#123525,transparent 45%)}
+.app{gap:18px}
+h2{letter-spacing:-.2px}
+strong,.transaction-amount{font-variant-numeric:tabular-nums}
+button{min-height:44px;touch-action:manipulation}
+input,select,textarea{font-size:16px;min-height:46px;color-scheme:dark}
+select option{background:#0d1617}
+#activitySegment{grid-template-columns:repeat(3,1fr)}
+#activitySegment .segment-indicator{width:calc((100% - 16px)/3)}
+#activitySegment.end .segment-indicator{transform:translateX(calc(200% + 8px))}
+.bar{height:8px;border-radius:8px;background:#ffffff10;margin:6px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--emerald);transition:width .4s}
+.bar.out i{background:var(--red)}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){
+.app{padding-bottom:84px}
+.nav{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;width:auto;background:#07100cf2;box-shadow:0 10px 30px #000a}
+.transaction{padding:13px;gap:8px}
+.balance-footer{flex-wrap:wrap}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:25px 25px 0 0}
+}

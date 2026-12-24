@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b0a">
+<title>MONO — Money Tracker</title>
+<style>
+:root {
+  --bg:#080b0a;
+  --emerald:#65e6a2;
+  --green:#39b978;
+  --text:#edf7f0;
+  --muted:#87978e;
+  --line:#ffffff18;
+  --red:#ff8585;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{
+  min-height:100vh;padding:22px;color:var(--text);
+  font:15px/1.5 Inter,system-ui,sans-serif;
+  background:radial-gradient(ellipse at 10% 0%,#164b32 0%,transparent 38%),
+  radial-gradient(ellipse at 100% 55%,#123525 0%,transparent 38%),var(--bg);
+  background-attachment:fixed
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--emerald);outline-offset:3px
+}
+.app{width:min(100%,1050px);margin:auto;display:grid;gap:20px}
+.glass{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,#ffffff12,#ffffff05 45%,#1c412d38);
+  border:1px solid var(--line);border-top-color:#ffffff30;
+  border-radius:24px;backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:0 20px 60px #0006,inset 0 1px #ffffff12
+}
+.glass:before{
+  content:"";position:absolute;inset:0 0 60%;
+  background:linear-gradient(#ffffff0b,transparent);pointer-events:none
+}
+button{
+  border:1px solid var(--line);background:#ffffff0e;border-radius:14px;
+  padding:11px 16px;transition:background .25s,transform .25s,border-color .25s
+}
+button:hover{background:#ffffff1c;border-color:#65e6a255}
+button:active{transform:scale(.97)}
+.primary{
+  background:linear-gradient(135deg,#8affbd,#39b978);color:#062015;
+  border:0;font-weight:750;box-shadow:0 8px 25px #39b97830
+}
+.primary:hover{background:linear-gradient(135deg,#a0ffca,#51d58d)}
+.muted,small{color:var(--muted)}
+.income{color:var(--emerald)}
+.expense{color:var(--red)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:3px}
+.brand-mark{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  color:#062015;background:linear-gradient(145deg,#a1ffca,#39b978);
+  box-shadow:0 5px 20px #39b97840
+}
+h2{font-size:17px;font-weight:650}
+.nav{display:flex;gap:5px;padding:5px;width:fit-content;background:#050907a8;border:1px solid var(--line);border-radius:16px}
+.nav button{border:0;background:transparent;color:var(--muted);padding:10px 20px}
+.nav button.active{background:linear-gradient(135deg,#8affbd,#39b978);color:#062015;font-weight:750}
+.page{display:grid;gap:18px;animation:pageIn .35s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.balance-card{
+  padding:26px;min-height:210px;
+  background:radial-gradient(circle at 90% 5%,#65e6a225,transparent 45%),linear-gradient(145deg,#1e5a3a80,#0e1c15cc)
+}
+.balance-card .amount{display:block;font-size:clamp(34px,7vw,54px);font-weight:750;letter-spacing:-2px;margin:20px 0;overflow-wrap:anywhere}
+.balance-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:grid;gap:16px}
+.stat-card{padding:21px}
+.stat-card strong{display:block;margin-top:9px;font-size:23px;overflow-wrap:anywhere}
+.section-card{padding:23px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.transaction-list{display:grid;gap:10px}
+.transaction{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:15px;border:1px solid var(--line);border-radius:17px;background:#ffffff08;
+  transition:background .2s,transform .2s;animation:pageIn .25s ease both
+}
+.transaction:hover{background:#ffffff10;transform:translateY(-2px)}
+.transaction-info{display:flex;align-items:center;gap:12px;min-width:0}
+.transaction-icon{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border-radius:14px;background:#ffffff0f;font-size:18px
+}
+.transaction-name{font-weight:650;overflow-wrap:anywhere}
+.transaction-meta{font-size:12px;color:var(--muted)}
+.transaction-amount{text-align:right;white-space:nowrap;font-weight:700}
+.transaction-actions{display:flex;gap:6px;margin-top:8px}
+.transaction-actions button{font-size:12px;padding:5px 10px}
+input,select,textarea{
+  width:100%;min-width:0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:13px;background:#0005
+}
+textarea{resize:vertical}
+.filters{display:grid;grid-template-columns:1fr 180px;gap:10px;margin:16px 0}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.summary-card{padding:21px}
+.summary-card strong{display:block;margin-top:12px;font-size:clamp(19px,3vw,26px);overflow-wrap:anywhere}
+.month-picker{width:auto}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.segment{
+  position:relative;display:grid;grid-template-columns:repeat(2,1fr);padding:4px;gap:4px;
+  border:1px solid var(--line);border-radius:100px;background:#0006;isolation:isolate
+}
+.segment-indicator{
+  position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);
+  border-radius:100px;background:linear-gradient(135deg,#a0ffca,#39b978);
+  box-shadow:0 3px 15px #39b97835,inset 0 1px #ffffff90;
+  transition:transform .42s cubic-bezier(.2,.85,.25,1)
+}
+.segment.right .segment-indicator{transform:translateX(calc(100% + 4px))}
+.segment button{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);border-radius:100px;font-weight:700;padding:11px 8px}
+.segment button.selected{color:#062015}
+.segment.compact{max-width:330px}
+dialog{
+  width:min(460px,calc(100% - 28px));max-height:92vh;overflow-y:auto;margin:auto;
+  padding:24px;color:var(--text);background:#0d1617f2;border:1px solid #ffffff25;
+  border-radius:25px;box-shadow:0 30px 100px #000b;backdrop-filter:blur(30px)
+}
+dialog::backdrop{background:#000a;backdrop-filter:blur(9px)}
+.form{display:grid;gap:15px}
+.form label{display:grid;gap:7px;color:var(--muted);font-size:13px}
+.form-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.error{color:var(--red);min-height:20px}
+#lock{width:min(380px,100%);margin:13vh auto;padding:30px;text-align:center}
+#lock form{display:grid;gap:13px;margin:22px 0}
+#pin,#pin2{text-align:center;font-size:24px;letter-spacing:8px}
+.lock-note{font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+@media(max-width:700px){
+  body{padding:13px}.dashboard-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}.balance-card{min-height:190px}
+  .summary-grid{grid-template-columns:1fr}.summary-card{padding:17px}
+  .filters{grid-template-columns:1fr}.section-card{padding:17px}
+  .nav{width:100%}.nav button{flex:1;padding:10px 8px}
+  .brand{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="upgrade.css">
+</head>
+<body>
+
+<section id="lock" class="glass">
+  <div class="brand" style="justify-content:center"><span class="brand-mark">M</span> MONO</div>
+  <p class="muted" id="lockText" style="margin-top:12px"></p>
+  <form id="pinForm">
+    <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+    <input id="pin2" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm PIN" autocomplete="off">
+    <button class="primary" id="pinBtn"></button>
+    <p class="error" id="pinError" role="alert"></p>
+  </form>
+  <p class="lock-note muted">This PIN screen is a privacy barrier, not encryption.</p>
+</section>
+
+<main id="app" class="app" hidden>
+  <header>
+    <div class="brand"><span class="brand-mark">M</span> MONO</div>
+    <button id="lockBtn">Lock</button>
+  </header>
+
+  <nav class="nav">
+    <button class="active" data-page="overview">Overview</button>
+    <button data-page="activity">Activity</button>
+    <button data-page="summary">Summary</button>
+  </nav>
+
+  <section id="overview" class="page">
+    <div class="dashboard-grid">
+      <section class="glass balance-card">
+        <small>Total balance</small>
+        <strong class="amount" id="balance">₦0.00</strong>
+        <div class="balance-footer">
+          <span class="muted">Your available balance</span>
+          <button class="primary" id="add">+ Add transaction</button>
+        </div>
+      </section>
+      <div class="stats">
+        <section class="glass stat-card"><small>Money received</small><strong class="income" id="got">₦0.00</strong></section>
+        <section class="glass stat-card"><small>Money spent</small><strong class="expense" id="spent">₦0.00</strong></section>
+      </div>
+    </div>
+    <section class="glass section-card">
+      <div class="section-heading"><h2>Recent activity</h2><button data-goto="activity">View all →</button></div>
+      <div class="transaction-list" id="recent"></div>
+    </section>
+  </section>
+
+  <section id="activity" class="page" hidden>
+    <section class="glass section-card">
+      <div class="section-heading"><h2>Activity</h2><button class="primary" id="addActivity">+ Add</button></div>
+      <div class="segment compact" id="activitySegment">
+        <span class="segment-indicator"></span>
+        <button class="selected" data-filter="all">All</button>
+        <button data-filter="income">Money in</button>
+        <button data-filter="expense">Money out</button>
+      </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search transactions...">
+        <select id="range">
+          <option value="all">All time</option><option value="today">Today</option>
+          <option value="week">This week</option><option value="month">This month</option>
+        </select>
+      </div>
+      <div class="transaction-list" id="list"></div>
+    </section>
+    <section class="glass section-card">
+      <h2 style="margin-bottom:15px">Data management</h2>
+      <div class="tools">
+        <button id="csv">Export CSV</button>
+        <button id="backup">Back up JSON</button>
+        <button id="restore">Restore backup</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <small id="status" role="status" style="display:block;margin-top:12px"></small>
+    </section>
+  </section>
+
+  <section id="summary" class="page" hidden>
+    <section class="glass section-card">
+      <div class="section-heading"><h2>Monthly summary</h2><input type="month" id="month" class="month-picker"></div>
+      <div class="summary-grid">
+        <div class="glass summary-card"><small>Received</small><strong class="income" id="mIn">₦0.00</strong></div>
+        <div class="glass summary-card"><small>Spent</small><strong class="expense" id="mOut">₦0.00</strong></div>
+        <div class="glass summary-card"><small>Net difference</small><strong id="mNet">₦0.00</strong></div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<dialog id="modal">
+  <form id="txForm" class="form" novalidate>
+    <div class="section-heading"><h2 id="formTitle">New transaction</h2><button type="button" id="cancel">✕</button></div>
+    <div class="segment" id="typeSegment">
+      <span class="segment-indicator"></span>
+      <button type="button" class="selected" data-type="income">Money in</button>
+      <button type="button" data-type="expense">Money out</button>
+    </div>
+    <label>Amount (₦)<input id="amount" inputmode="decimal" placeholder="0.00"></label>
+    <label>Description<input id="desc" maxlength="80" placeholder="What was this transaction for?"></label>
+    <label>Category<select id="cat"></select></label>
+    <label>Date<input type="date" id="date"></label>
+    <label>Notes (optional)<textarea id="notes" rows="3" maxlength="300" placeholder="Add a note..."></textarea></label>
+    <p class="error" id="formError" role="alert"></p>
+    <div class="form-actions"><button type="button" id="cancelBottom">Cancel</button><button class="primary">Save transaction</button></div>
+  </form>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const DATA='mono_transactions',PIN='mono_pin',DAY=864e5,IDLE=120000;
+const CATS={
+  income:['Salary','Allowance','Business','Gift','Freelance','Other'],
+  expense:['Food & dining','Transport','Data & airtime','School','Bills','Shopping','Entertainment','Other']
+};
+const ICONS={
+  Salary:'💼',Allowance:'💳',Business:'🏢',Gift:'🎁',Freelance:'💻',
+  'Food & dining':'🍽',Transport:'🚕','Data & airtime':'📱',
+  School:'📚',Bills:'🧾',Shopping:'🛍',Entertainment:'🎮'
+};
+let txs=[],broken=false,unlocked=false,editId=null,type='income',activityFilter='all',lastActivity=Date.now();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const naira=k=>(k<0?'−':'')+'₦'+(Math.abs(k)/100).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const editable=t=>Date.now()-t.created<DAY;
+const hash=s=>[...'mono:'+s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261).toString(16);
+const valid=t=>t&&typeof t.id==='string'&&/^[\w-]+$/.test(t.id)&&Number.isSafeInteger(t.kobo)&&t.kobo>0&&CATS.hasOwnProperty(t.type)&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&Number.isFinite(t.created)&&[t.desc,t.cat,t.notes].every(v=>typeof v==='string');
+
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem(DATA)||'[]');
+    if(!Array.isArray(data)||!data.every(valid))throw Error();
+    txs=data;broken=false;
+  }catch{txs=[];broken=true;}
+}
+function save(next){
+  if(broken)return false;
+  try{localStorage.setItem(DATA,JSON.stringify(next));txs=next;return true;}
+  catch{return false;}
+}
+function total(list,kind){return list.reduce((sum,t)=>sum+(t.type===kind?t.kobo:0),0);}
+const hasPin=()=>localStorage.getItem(PIN);
+
+function lock(){
+  unlocked=false;editId=null;
+  if($('modal').open)$('modal').close();
+  $('txForm').reset();$('pinForm').reset();
+  $('app').hidden=true;$('lock').hidden=false;
+  $('pin2').hidden=!!hasPin();
+  $('lockText').textContent=hasPin()?'Enter your PIN to continue':'Create a PIN of 4 to 6 digits';
+  $('pinBtn').textContent=hasPin()?'Unlock':'Create PIN';
+  $('pinError').textContent='';
+}
+$('pinForm').onsubmit=e=>{
+  e.preventDefault();
+  const pin=$('pin').value;
+  const fail=m=>$('pinError').textContent=m;
+  if(!/^\d{4,6}$/.test(pin))return fail('Use 4 to 6 digits.');
+  if(!hasPin()){
+    if(pin!==$('pin2').value)return fail('PINs do not match.');
+    try{localStorage.setItem(PIN,hash(pin));}
+    catch{return fail('Browser storage is unavailable.');}
+  }else if(hash(pin)!==hasPin())return fail('Incorrect PIN.');
+  unlocked=true;lastActivity=Date.now();load();
+  $('lock').hidden=true;$('app').hidden=false;
+  $('month').value=ymd(new Date()).slice(0,7);render();
+};
+$('lockBtn').onclick=lock;
+
+function checkIdle(){if(unlocked&&Date.now()-lastActivity>IDLE)lock();}
+['pointerdown','keydown','input','wheel','touchmove'].forEach(event=>{
+  addEventListener(event,()=>{checkIdle();lastActivity=Date.now();},{capture:true,passive:true});
+});
+setInterval(checkIdle,5000);
+document.addEventListener('visibilitychange',checkIdle);
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==name);
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showPage(b.dataset.goto));
+
+function updateSegment(element,selectedButton){
+  const buttons=[...element.querySelectorAll('button')],index=buttons.indexOf(selectedButton);
+  element.classList.toggle('right',index===1);
+  buttons.forEach(b=>{
+    b.classList.toggle('selected',b===selectedButton);
+    b.setAttribute('aria-pressed',b===selectedButton);
+  });
+}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+  activityFilter=b.dataset.filter;
+  updateSegment($('activitySegment'),b);renderActivity();
+});
+function setType(next,category){
+  type=next;
+  const button=document.querySelector(`[data-type="${next}"]`);
+  updateSegment($('typeSegment'),button);
+  $('cat').innerHTML=CATS[type].map(c=>`<option>${safe(c)}</option>`).join('');
+  if(category&&CATS[type].includes(category))$('cat').value=category;
+}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+
+function transactionHTML(t,showActions=false){
+  const incoming=t.type==='income';
+  return `<article class="transaction">
+    <div class="transaction-info">
+      <div class="transaction-icon">${ICONS[t.cat]||'💰'}</div>
+      <div>
+        <div class="transaction-name">${safe(t.desc)}</div>
+        <div class="transaction-meta">${safe(t.cat)} · ${t.date}</div>
+        ${t.notes?`<div class="transaction-meta">${safe(t.notes)}</div>`:''}
+        ${showActions?`<div class="transaction-actions">
+          ${editable(t)?`<button data-edit="${t.id}">Edit</button><button data-del="${t.id}">Delete</button>`:'<small>🔒 Locked after 24 hours</small>'}
+        </div>`:''}
+      </div>
+    </div>
+    <div class="transaction-amount ${incoming?'income':'expense'}">${incoming?'+':'−'}${naira(t.kobo)}</div>
+  </article>`;
+}
+const sortedTransactions=list=>[...list].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+
+function renderDashboard(){
+  const received=total(txs,'income'),spent=total(txs,'expense');
+  $('balance').textContent=naira(received-spent);
+  $('got').textContent=naira(received);$('spent').textContent=naira(spent);
+  const recent=sortedTransactions(txs).slice(0,5);
+  $('recent').innerHTML=recent.length?recent.map(t=>transactionHTML(t)).join(''):'<div class="empty">No transactions yet.</div>';
+}
+function renderActivity(){
+  const query=$('search').value.trim().toLowerCase(),range=$('range').value;
+  const now=new Date(),today=ymd(now),monday=new Date(now);
+  monday.setDate(now.getDate()-(now.getDay()+6)%7);
+  const shown=sortedTransactions(txs).filter(t=>{
+    const matchesType=activityFilter==='all'||t.type===activityFilter;
+    const matchesSearch=t.desc.toLowerCase().includes(query)||t.cat.toLowerCase().includes(query)||t.notes.toLowerCase().includes(query);
+    const matchesDate=range==='all'||(range==='today'&&t.date===today)||
+      (range==='week'&&t.date>=ymd(monday)&&t.date<=today)||
+      (range==='month'&&t.date.startsWith(today.slice(0,7)));
+    return matchesType&&matchesSearch&&matchesDate;
+  });
+  $('list').innerHTML=shown.length?shown.map(t=>transactionHTML(t,true)).join(''):'<div class="empty">No matching transactions.</div>';
+}
+function renderSummary(){
+  const month=txs.filter(t=>t.date.startsWith($('month').value));
+  const received=total(month,'income'),spent=total(month,'expense');
+  $('mIn').textContent=naira(received);$('mOut').textContent=naira(spent);
+  $('mNet').textContent=naira(received-spent);
+}
+function render(){
+  if(!unlocked)return;
+  renderDashboard();renderActivity();renderSummary();
+  if(broken)$('status').textContent='Saved data could not be read. Saving is disabled to protect it.';
+}
+$('search').oninput=renderActivity;
+$('range').onchange=renderActivity;
+$('month').onchange=renderSummary;
+
+function openForm(transaction=null){
+  $('txForm').reset();$('formError').textContent='';
+  editId=transaction?transaction.id:null;
+  $('formTitle').textContent=transaction?'Edit transaction':'New transaction';
+  setType(transaction?transaction.type:'expense',transaction?.cat);
+  $('amount').value=transaction?transaction.kobo/100:'';
+  $('desc').value=transaction?.desc||'';
+  $('notes').value=transaction?.notes||'';
+  $('date').max=ymd(new Date());$('date').value=transaction?.date||ymd(new Date());
+  $('modal').showModal();
+}
+$('add').onclick=()=>openForm();
+$('addActivity').onclick=()=>openForm();
+$('cancel').onclick=()=>$('modal').close();
+$('cancelBottom').onclick=()=>$('modal').close();
+
+$('txForm').onsubmit=e=>{
+  e.preventDefault();
+  const raw=$('amount').value.replace(/[,\s]/g,''),description=$('desc').value.trim(),date=$('date').value;
+  const fail=m=>$('formError').textContent=m;
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)||Number(raw)<=0||Number(raw)>1e12)return fail('Enter a valid amount above zero.');
+  if(!description)return fail('Enter a description.');
+  if(!date||date>ymd(new Date()))return fail('Choose a valid date.');
+  const old=txs.find(t=>t.id===editId);
+  if(editId&&(!old||!editable(old)))return fail('This transaction can no longer be edited.');
+  const transaction={
+    id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    created:old?old.created:Date.now(),type,kobo:Math.round(Number(raw)*100),
+    desc:description,date,cat:$('cat').value,notes:$('notes').value.trim()
+  };
+  const next=old?txs.map(t=>t.id===transaction.id?transaction:t):[...txs,transaction];
+  if(!save(next))return fail('Could not save. Check browser storage.');
+  $('modal').close();render();
+};
+
+$('list').onclick=e=>{
+  const edit=e.target.dataset.edit,del=e.target.dataset.del;
+  if(!edit&&!del)return;
+  const transaction=txs.find(t=>t.id===(edit||del));
+  if(!transaction)return;
+  if(!editable(transaction))return render();
+  if(edit){openForm(transaction);return;}
+  if(del&&confirm(`Delete "${transaction.desc}"?`)){
+    if(!editable(transaction))return render();
+    if(!save(txs.filter(t=>t.id!==transaction.id)))$('status').textContent='Could not delete transaction.';
+    render();
+  }
+};
+
+function download(filename,content,mime){
+  const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('csv').onclick=()=>{
+  const cell=value=>`"${String(value).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')}"`;
+  const rows=[['Date','Type','Category','Description','Amount (NGN)','Notes'],
+    ...txs.map(t=>[t.date,t.type==='income'?'Money in':'Money out',t.cat,t.desc,(t.kobo/100).toFixed(2),t.notes])];
+  download('mono-transactions.csv','\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv');
+};
+$('backup').onclick=()=>download(`mono-backup-${ymd(new Date())}.json`,JSON.stringify(txs,null,2),'application/json');
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];$('file').value='';
+  if(!file||!unlocked)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||!data.every(valid))throw Error();
+    const ids=new Set(txs.map(t=>t.id));
+    const extra=data.filter(t=>!ids.has(t.id)&&ids.add(t.id)).map(t=>({...t,created:Math.min(t.created,Date.now())}));
+    if(!save([...txs,...extra]))throw Error();
+    $('status').textContent=`Restored ${extra.length} transaction(s).`;render();
+  }catch{$('status').textContent='Restore failed. Choose a valid MONO backup.';}
+};
+lock();
+</script>
+<script src="upgrade.js"></script>
+</body>
+</html>
